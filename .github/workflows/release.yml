@@ -1,0 +1,31 @@
+name: Prepare beta release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        required: true
+        description: Existing beta tag matching Support/Info.plist
+permissions:
+  contents: write
+jobs:
+  draft:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 25
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check release version and commit
+        run: |
+          test "$TAG" = "v$(/usr/libexec/PlistBuddy -c 'Print :HivebarVersion' Support/Info.plist)"
+          test "$(git rev-parse "refs/tags/${TAG}^{commit}")" = "$GITHUB_SHA"
+      - run: swift test
+      - run: ./package.sh
+      - name: Create a draft for maintainer verification
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$TAG" --verify-tag --draft --prerelease --title "Hivebar $TAG" --notes-file Docs/Release.md dist/*.zip dist/*.dmg dist/SHA256SUMS.txt

@@ -1,0 +1,14 @@
+name: Feature request / 功能建议
+description: Suggest a new workflow or improvement.
+title: "[Idea] "
+body:
+  - type: textarea
+    id: usecase
+    attributes:
+      label: What are you trying to do? / 使用场景
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior and alternatives / 建议方案

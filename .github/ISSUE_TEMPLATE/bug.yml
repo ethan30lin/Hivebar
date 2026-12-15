@@ -1,0 +1,23 @@
+name: Bug report / 问题反馈
+description: Report a reproducible problem with Hivebar.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: Remove private information. Report vulnerabilities privately via SECURITY.md.
+  - type: input
+    id: environment
+    attributes:
+      label: Hivebar version, macOS version and Mac model / 版本与机型
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Display setup, notch, Accessibility and other menu bar managers / 显示器与权限
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps, expected behavior and observed result / 复现步骤、预期和实际结果
+    validations:
+      required: true

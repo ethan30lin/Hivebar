@@ -1,0 +1,29 @@
+name: macOS CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate packaging scripts
+        run: |
+          for script in build.sh install.sh package.sh; do bash -n "$script"; done
+          plutil -lint Support/Info.plist
+      - run: swift test
+      - name: Build and verify ARM64 application
+        run: |
+          ./build.sh
+          codesign --verify --strict --verbose=2 build/Hivebar.app
+          lipo -verify_arch arm64 build/Hivebar.app/Contents/MacOS/Hivebar
+          mkdir -p "$RUNNER_TEMP/Applications"
+          INSTALL_DIR="$RUNNER_TEMP/Applications" ./install.sh
+          INSTALL_DIR="$RUNNER_TEMP/Applications" ./install.sh --replace
