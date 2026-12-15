@@ -8,7 +8,8 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: macos-15
+    # Test natively on Intel; cross-compile the Apple Silicon app below.
+    runs-on: macos-15-intel
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -21,9 +22,9 @@ jobs:
       - run: swift test
       - name: Build and verify ARM64 application
         run: |
-          ./build.sh
+          ARCH=arm64 ./build.sh
           codesign --verify --strict --verbose=2 build/Hivebar.app
-          lipo -verify_arch arm64 build/Hivebar.app/Contents/MacOS/Hivebar
+          lipo build/Hivebar.app/Contents/MacOS/Hivebar -verify_arch arm64
           mkdir -p "$RUNNER_TEMP/Applications"
           INSTALL_DIR="$RUNNER_TEMP/Applications" ./install.sh
           INSTALL_DIR="$RUNNER_TEMP/Applications" ./install.sh --replace
